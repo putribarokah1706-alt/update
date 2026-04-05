@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toko Putri Barokah</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Playfair+Display:wght@700;800&amp;display=swap" rel="stylesheet">
+  <style>
+html,body{margin:0;padding:0;height:100%;font-family:'Plus Jakarta Sans',sans-serif}
+*{box-sizing:border-box}
+.app-root{height:100%;width:100%;overflow-y:auto;overflow-x:hidden}
+.hero-pattern{background:linear-gradient(135deg,#1a472a 0%,#2d6a4f 50%,#40916c 100%);position:relative;overflow:hidden}
+.hero-pattern::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.product-card{transition:all .2s ease}
+.product-card:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,0,0,0.1)}
+.cart-badge{animation:popIn .3s ease}
+@keyframes popIn{0%{transform:scale(0)}50%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+.slide-up{animation:slideUp .3s ease}
+.toast-msg{animation:toastIn .3s ease,toastOut .3s ease 2.7s forwards}
+@keyframes toastIn{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes toastOut{from{opacity:1}to{opacity:0}}
+input:focus,textarea:focus{outline:none;box-shadow:0 0 0 2px #40916c}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-thumb{background:#40916c;border-radius:3px}
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div class="app-root bg-stone-50" id="app">
+   <!-- Header -->
+   <header class="hero-pattern text-white">
+    <div class="max-w-6xl mx-auto px-4 py-4">
+     <div class="flex items-center justify-between">
+      <div>
+       <h1 id="el-store-name" class="text-2xl md:text-3xl font-extrabold" style="font-family:'Playfair Display',serif">Toko Putri Barokah</h1><img src="PUTRI.html.jpeg" height="20" width="20">
+       <p id="el-tagline" class="text-emerald-200 text-sm mt-1">Belanja Mudah, Harga Berkah ✨</p>
+      </div><button onclick="toggleCart()" class="relative bg-white/15 hover:bg-white/25 backdrop-blur rounded-xl p-3 transition"> <i data-lucide="shopping-cart" class="w-6 h-6"></i> <span id="cart-count" class="absolute -top-2 -right-2 bg-amber-400 text-emerald-900 text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center hidden">0</span> </button>
+     </div>
+     <div class="mt-3 flex items-center gap-2 text-emerald-100 text-xs">
+      <i data-lucide="calendar" class="w-4 h-4"></i> <span id="live-date"></span> <span class="mx-1">•</span> <i data-lucide="clock" class="w-4 h-4"></i> <span id="live-time"></span>
+     </div>
+    </div><!-- Search -->
+    <div class="max-w-6xl mx-auto px-4 pb-5 pt-2">
+     <div class="relative">
+      <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-emerald-300"></i> <input id="search-input" type="text" placeholder="Cari produk..." class="w-full pl-10 pr-4 py-3 rounded-xl bg-white/15 backdrop-blur border border-white/20 text-white placeholder-emerald-200 text-sm focus:bg-white/25">
+     </div>
+     <div id="category-bar" class="flex gap-2 mt-3 overflow-x-auto pb-1"></div>
+    </div>
+   </header><!-- Products -->
+   <main class="max-w-6xl mx-auto px-4 py-6">
+    <div class="flex items-center justify-between mb-4">
+     <p class="text-stone-500 text-sm"><span id="product-count">0</span> produk tersedia</p><select id="sort-select" onchange="renderProducts()" class="text-sm border border-stone-200 rounded-lg px-3 py-1.5 bg-white text-stone-600"> <option value="name">A - Z</option> <option value="price-low">Harga Terendah</option> <option value="price-high">Harga Tertinggi</option> </select>
+    </div>
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    <p id="no-results" class="hidden text-center text-stone-400 py-12">Produk tidak ditemukan 😕</p>
+   </main><!-- Cart Overlay -->
+   <div id="cart-overlay" class="fixed inset-0 bg-black/50 z-40 hidden" onclick="toggleCart()"></div>
+   <aside id="cart-panel" class="fixed right-0 top-0 bottom-0 w-full max-w-md bg-white z-50 shadow-2xl translate-x-full transition-transform duration-300 flex flex-col" style="height:100%">
+    <div class="flex items-center justify-between p-4 border-b border-stone-100">
+     <h2 class="font-bold text-lg text-emerald-800">🛒 Keranjang Belanja</h2><button onclick="toggleCart()" class="p-2 hover:bg-stone-100 rounded-lg"><i data-lucide="x" class="w-5 h-5 text-stone-500"></i></button>
+    </div>
+    <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+    <div id="cart-footer" class="border-t border-stone-100 p-4 hidden">
+     <div class="flex justify-between items-center mb-3">
+      <span class="font-semibold text-stone-700">Total</span> <span id="cart-total" class="text-xl font-extrabold text-emerald-700"></span>
+     </div>
+     <div class="mb-3">
+      <label class="text-xs font-medium text-stone-500 mb-1 block">Catatan Pesanan (opsional)</label> <textarea id="order-note" rows="2" placeholder="Contoh: Diantar sore ya..." class="w-full text-sm border border-stone-200 rounded-lg p-2 resize-none"></textarea>
+     </div><button onclick="sendWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl flex items-center justify-center gap-2 transition">
+      <svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" /><path d="M12 0C5.373 0 0 5.373 0 12c0 2.125.553 4.12 1.52 5.855L.06 23.487a.5.5 0 00.608.608l5.632-1.46A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22a9.94 9.94 0 01-5.38-1.568l-.386-.232-3.338.866.882-3.338-.232-.386A9.94 9.94 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z" />
+      </svg> Pesan via WhatsApp </button>
+    </div>
+    <div id="cart-empty" class="flex-1 flex flex-col items-center justify-center text-stone-400 p-4">
+     <i data-lucide="shopping-bag" class="w-16 h-16 mb-3 opacity-40"></i>
+     <p class="font-medium">Keranjang masih kosong</p>
+     <p class="text-sm mt-1">Yuk mulai belanja! 🛍️</p>
+    </div>
+   </aside><!-- Toast -->
+   <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 space-y-2"></div>
+  </div>
+  <script>
+const defaultConfig = {
+  store_name: 'Toko Putri Barokah',
+  tagline: 'Belanja Mudah, Harga Berkah',
+  whatsapp_number: '6287855803599',
+  background_color: '#1a472a',
+  surface_color: '#ffffff',
+  text_color: '#1c1917',
+  primary_action: '#059669',
+  secondary_action: '#d97706',
+  font_family: 'Plus Jakarta Sans',
+  font_size: 14
+};
+
+const products = [
+  {n:"Abc Klepon",u:"renteng",p:20500},{n:"Abc Klepon Isi 12",u:"dus",p:237500},{n:"Ademsari Kaleng",u:"dus",p:148000},{n:"Ale Ale",u:"dus",p:20000},{n:"Aqua 1500ml",u:"dus",p:49500},{n:"Aqua 600ml",u:"dus",p:45000},{n:"Aqua Galon",u:"galon",p:19000},{n:"Aqua Gelas",u:"dus",p:33000},{n:"Aqua Mini",u:"dus",p:27000},{n:"Aquviva 1600ml Isi 6",u:"slop",p:24000},{n:"Aquviva 250ml",u:"slop",p:19500},{n:"Aquviva 700ml Isi 12",u:"slop",p:20500},{n:"Bearbrand",u:"dus",p:286000},{n:"Bihun Doroku",u:"pcs",p:6500},{n:"Bihun Doroku Isi 12",u:"bal",p:67000},{n:"Bihun Padamu",u:"pcs",p:7000},{n:"Bihun Padamu Isi 12",u:"bal",p:78000},{n:"Blue Bell",u:"dus",p:36500},{n:"Bonteh",u:"dus",p:24000},{n:"Carnation",u:"pcs",p:14000},{n:"Champion",u:"renteng",p:17500},{n:"Chocolatos",u:"renteng",p:20000},{n:"Cimory 125ml",u:"dus",p:106000},{n:"Cimory Uht 250ml",u:"dus",p:129000},{n:"Cimory Yogurt 125ml",u:"dus",p:95000},{n:"Cincau Panda",u:"dus",p:122000},{n:"Cleo 1500ml",u:"dus",p:45000},{n:"Cleo 500ml Baru",u:"dus",p:28000},{n:"Cleo 550ml",u:"slop",p:39500},{n:"Cleo Galon Mini 1L",u:"dus",p:31000},{n:"Cleo Gelas",u:"dus",p:21000},{n:"Cleo Smart 220ml",u:"slop",p:17500},{n:"Club 1500ml",u:"dus",p:38000},{n:"Club 600ml",u:"dus",p:37000},{n:"Club Gelas",u:"dus",p:21000},{n:"Coca Cola 390ml",u:"slop",p:47000},{n:"Collagene",u:"dus",p:119000},{n:"Cool Time",u:"dus",p:49000},{n:"Crem Ekonomi Lemon",u:"pcs",p:2000},{n:"Crem Ekonomi Lemon Isi 30",u:"dus",p:52000},{n:"Crem Wings Biru",u:"dus",p:52500},{n:"Daia 245g / 5000an",u:"pcs",p:4500},{n:"Daia 245g / 5000an Isi 24",u:"dus",p:102500},{n:"Daia 495g /10.000an",u:"pcs",p:9000},{n:"Daia 495g /10.000an Isi 12",u:"dus",p:98000},{n:"Daia Pk",u:"renteng",p:5000},{n:"Daia Pk Isi 12",u:"dus",p:57500},{n:"Dancaw",u:"renteng",p:36000},{n:"Teh Dandang 1 Renteng",u:"renteng",p:18000},{n:"Teh Dandang Renteng Isi 2",u:"box",p:35500},{n:"Dawny 500san",u:"renteng",p:5000},{n:"Desaku Bawang Putih",u:"renteng",p:10000},{n:"Desaku Ketumbar",u:"renteng",p:10000},{n:"Desaku Kunyit",u:"renteng",p:10000},{n:"Desaku Kunyith",u:"renteng",p:10000},{n:"Desaku Marinasi",u:"renteng",p:10000},{n:"Deterjen Sayang Isi 3",u:"paket",p:9500},{n:"Downy 1000an Isi 7",u:"renteng",p:5500},{n:"Drink Bengbeng",u:"renteng",p:21500},{n:"Ekomie",u:"dus",p:65000},{n:"Ekomie Isi 3 Pck",u:"renteng",p:6000},{n:"Ekonomi Cuci Piring 122ml Isi 3",u:"paket",p:3500},{n:"Ekonomi Cuci Piring 122ml Isi 36",u:"dus",p:38500},{n:"Energen Coklat",u:"renteng",p:20500},{n:"Energen Kacang Hijau",u:"renteng",p:20500},{n:"Energen Vanila",u:"renteng",p:20500},{n:"Energen Vanila Bengbeng",u:"renteng",p:23000},{n:"Es Teler",u:"dus",p:19000},{n:"Fanta 390ml",u:"slop",p:47000},{n:"Filma 1L",u:"pcs",p:21500},{n:"Filma 1L Dus",u:"dus",p:250000},{n:"Floridina",u:"slop",p:30000},{n:"Fresco",u:"renteng",p:7500},{n:"Frestea 350ml",u:"slop",p:39000},{n:"Frisian Flag",u:"dus",p:97000},{n:"Fruit Tea Botol",u:"slop",p:42000},{n:"Fruittea Pouch",u:"dus",p:45000},{n:"Galon Aqua Kosong",u:"galon",p:30000},{n:"Garam Duri",u:"pcs",p:1750},{n:"Garam Duri Isi 20",u:"bal",p:28500},{n:"Golda",u:"slop",p:35000},{n:"Good Day Botol",u:"dus",p:120000},{n:"Good Day Capucino",u:"renteng",p:21000},{n:"Good Day Chococinno",u:"renteng",p:15000},{n:"Good Day Freeze Mocafrio",u:"renteng",p:23000},{n:"Good Day Mocacino",u:"renteng",p:15000},{n:"Gula 1 Sak (50kg)",u:"sak",p:825000},{n:"Gula Rose Band Hijau",u:"pcs",p:17500},{n:"Gula Rose Band Kuning",u:"pcs",p:18000},{n:"Gula Timbangan 1 Kg",u:"pcs",p:17200},{n:"Gulaku",u:"pcs",p:18000},{n:"Hemaviton Botol",u:"slop",p:45500},{n:"Hydro Coco",u:"dus",p:144000},{n:"Ichi Ocha",u:"dus",p:50000},{n:"Indomilk Botol",u:"dus",p:83000},{n:"Indomilk Kaleng",u:"pcs",p:11500},{n:"Indomilk Kids Kotak",u:"dus",p:98000},{n:"Indomilk Saset",u:"renteng",p:8000},{n:"Isoplus",u:"slop",p:28500},{n:"Jasjus Isi 3 Renteng",u:"paket",p:10000},{n:"Kapal Api 120g Silver",u:"pcs",p:14000},{n:"Kapal Api 250g",u:"pcs",p:22500},{n:"Kapal Api Kopi Susu",u:"renteng",p:17000},{n:"Kapal Api Mantap",u:"renteng",p:14000},{n:"Kapal Api Mini 6g",u:"renteng",p:10000},{n:"Kapal Api Rentengan Silver",u:"renteng",p:7500},{n:"Kapal Api Sp Mix 23g",u:"renteng",p:17000},{n:"Kapal Api Spesial 150g",u:"pcs",p:22000},{n:"Kapal Api Spesial 60gram",u:"renteng",p:86500},{n:"Kecap Abc 60ml",u:"pcs",p:2000},{n:"Kecap Abc Renteng",u:"renteng",p:5000},{n:"Kecap Bango",u:"renteng",p:10000},{n:"Kecap Bango 220ml 10.000an",u:"pcs",p:9500},{n:"Kecap Bango 77ml",u:"pcs",p:2600},{n:"Kecap Sedap 250g/ 8.500",u:"pcs",p:7500},{n:"Kecap Sedap 725gr Free Piring",u:"pcs",p:20500},{n:"Kecap Sedap 725gram Toples",u:"toples",p:20500},{n:"Kecap Sedap 77g",u:"pcs",p:2000},{n:"Kecap Sedap 77g Hijau Isi 4",u:"paket",p:5500},{n:"Kecap Sedap 77g Merah Isi 6",u:"paket",p:8500},{n:"Kecap Sedap Botol 135ml",u:"botol",p:8500},{n:"Kecap Sedap Tepak",u:"tepak",p:10000},{n:"Kelapa Muda",u:"dus",p:19000},{n:"Kopi ABC botol",u:"dus",p:38000},{n:"Kopi Abc Susu",u:"renteng",p:17000},{n:"Kopi Jahe",u:"renteng",p:16000},{n:"Kopi Lucky Day",u:"dus",p:64500},{n:"Kopi Luwak Hitam",u:"renteng",p:16000},{n:"Kopi Luwak Putih",u:"renteng",p:15000},{n:"Kopi Nongkrong",u:"dus",p:20000},{n:"Kopi Signature",u:"dua",p:52000},{n:"Kopi Ya Sp",u:"renteng",p:52000},{n:"Kopi Ya Sp Free Gelas",u:"pcs",p:9000},{n:"Kopikap Jumbo",u:"dus",p:36500},{n:"Kopiko 78c",u:"dus",p:67500},{n:"Kratindaeng",u:"slop",p:47500},{n:"Ladaku",u:"renteng",p:10000},{n:"Larutan Botol 200ml (6 botol)",u:"krat",p:18500},{n:"Larutan Botol 500ml (6 Botol)",u:"krat",p:37500},{n:"Larutan Kaleng Anak",u:"dus",p:122500},{n:"Larutan Kaleng Dewasa",u:"dus",p:120000},{n:"Le Mineral 1500ml",u:"dus",p:51500},{n:"Le Mineral 330ml",u:"dus",p:36500},{n:"Le Mineral 600ml",u:"dus",p:46000},{n:"Le Mineral Galon 15L",u:"buah",p:18500},{n:"Le Mineral Galon 3L Isi 6",u:"dus",p:47000},{n:"Le Mineral Galon 5L Isi 4",u:"dus",p:54000},{n:"Lentera Botol 750ml",u:"dus",p:165500},{n:"Lentera Botol 750ml",u:"slop",p:14000},{n:"Magic Lezat",u:"renteng",p:4750},{n:"Mama Lemon 105ml Isi 24",u:"dus",p:30500},{n:"Mama Lemon 105ml Isi 6",u:"paket",p:9000},{n:"Mama Lemon 230ml Eceran 4000",u:"pcs",p:3500},{n:"Mama Lemon 230ml Isi 24",u:"dus",p:72000},{n:"Mama Lemon 430ml",u:"pcs",p:8000},{n:"Mama Lemon Botol 400ml",u:"dus",p:81500},{n:"Mama Lemon Charcoal 230ml",u:"dus",p:71000},{n:"Mama Lemon Charcoal 230ml",u:"pcs",p:3500},{n:"Mamy Poko L",u:"renteng",p:8000},{n:"Mamy Poko M",u:"renteng",p:15500},{n:"Mamy Poko S",u:"renteng",p:14000},{n:"Mamy Poko XL",u:"renteng",p:10000},{n:"Mamy Poko XXL",u:"renteng",p:11500},{n:"Masako 8.5gram",u:"renteng",p:5000},{n:"Mi Burung Dara Kuning",u:"pcs",p:2500},{n:"Mi Burung Dara Kuning Isi 36",u:"dus",p:87500},{n:"Mi Burung Dara Pipih Hijau",u:"pcs",p:3000},{n:"Mi Burung Dara Pipih Hijau Isi 24",u:"dus",p:70500},{n:"Mi Doroku",u:"pcs",p:10500},{n:"Mi Doroku Isi 9",u:"bal",p:89000},{n:"Mi Indomie Aceh",u:"dus",p:116000},{n:"Mi Indomie Ayam Bawang",u:"dus",p:111000},{n:"Mi Indomie Cabe Ijo",u:"dus",p:116000},{n:"Mi Indomie Geprek",u:"pcs",p:3500},{n:"Mi Indomie Kare",u:"dus",p:116000},{n:"Mi Indomie Nyemek",u:"dus",p:116000},{n:"Mi Indomie Rendang",u:"dus",p:116000},{n:"Mi Indomie Seblak",u:"dus",p:111000},{n:"Mi Indomie Soto",u:"dus",p:111000},{n:"Mi Sarimi Goreng Isi 24",u:"dus",p:87000},{n:"Mi Sedaap Cup",u:"dus",p:50000},{n:"Mi Sedap Cup Goreng",u:"dus",p:49500},{n:"Mi Sedap Cup Soto",u:"dus",p:48000},{n:"Mi Sedap Goreng",u:"dus",p:110500},{n:"Mi Sedap Kare",u:"dus",p:105500},{n:"Mi Sedap Kare",u:"pcs",p:3500},{n:"Mi Sedap Selection",u:"dus",p:113000},{n:"Mi Sedap Soto",u:"dus",p:106000},{n:"Mi Seblak",u:"dus",p:110500},{n:"Mi Sukses Isi 2 Ayam Bawang",u:"dus",p:80000},{n:"Mi Sukses Isi 2 Ayam Kecap",u:"dus",p:84500},{n:"Mi Sukses Isi 2 Ayam Kremes",u:"dus",p:84500},{n:"Mi Sukses Isi 2 Soto",u:"dus",p:80500},{n:"Mi Wow",u:"renteng",p:15000},{n:"Milku",u:"slop",p:33500},{n:"Milo 110ml",u:"dus",p:101000},{n:"Milo 180ml",u:"dus",p:158000},{n:"Milo Renteng",u:"renteng",p:19000},{n:"Minyak Fitri 200ml",u:"pcs",p:5500},{n:"Minyak Fitri 200ml",u:"slop",p:109000},{n:"Minyak Fitri 400ml",u:"pcs",p:10000},{n:"Minyak Fitri 400ml",u:"slop",p:106000},{n:"Minyak Fitri 800ml",u:"pcs",p:16500},{n:"Minyak Fitri 800ml",u:"slop",p:190000},{n:"Minyak Gading Sakti 700ml",u:"dus",p:187000},{n:"Minyak Gading Sakti 700ml",u:"pcs",p:16000},{n:"Minyak Lentera 800ml",u:"dus",p:193000},{n:"Minyak Lentera 800ml",u:"pcs",p:16500},{n:"Minyak Rose Band 2L",u:"dus",p:237000},{n:"Minyak Rose Band 2L",u:"pcs",p:40000},{n:"Minyak Sanky 900ml",u:"dus",p:169000},{n:"Minyak Sanky 900ml",u:"pcs",p:15000},{n:"Minyak Sovia 800ml",u:"dus",p:193000},{n:"Minyak Sunco 1L",u:"dus",p:247000},{n:"Minyak Sunco 1L",u:"pcs",p:21000},{n:"Minyak Sunco 2L",u:"dus",p:242000},{n:"Minyak Sunco 2L",u:"pcs",p:40500},{n:"Minyak Tawon 1L",u:"dus",p:225000},{n:"Minyak Tawon 1L",u:"pcs",p:19000},{n:"Mizone",u:"dus",p:48000},{n:"Molto 1000an",u:"renteng",p:5000},{n:"Molto 12ml/500san",u:"renteng",p:5000},{n:"Nescafe",u:"renteng",p:15500},{n:"Nipis Madu",u:"dus",p:38000},{n:"Nutribooth",u:"slop",p:66500},{n:"NutriSari",u:"renteng",p:13000},{n:"NutriSari Isi 4",u:"pack",p:51000},{n:"Nuvo Cair 60ml Isi 5",u:"paket",p:11000},{n:"Okky Jellydrink",u:"dus",p:21000},{n:"Okky Jellydrink BIG",u:"dus",p:35500},{n:"Orange Water",u:"dus",p:143000},{n:"Pasta Gigi Ciptadent 120g",u:"pack",p:7000},{n:"Pasta Gigi Ciptadent 120g Isi 12",u:"pack",p:81000},{n:"Pasta Gigi Ciptadent 75g Isi 12",u:"pack",p:35500},{n:"Pasta Gigi Citadent 120g",u:"pcs",p:7500},{n:"Pasta Gigi ciptadent 75g",u:"pcs",p:3500},{n:"Pepsodent 75gram",u:"kotak",p:4500},{n:"Pepsodent 75gram Isi 12",u:"pack",p:53000},{n:"Pocari 350ml",u:"dus",p:128000},{n:"Pocari 500ml",u:"dus",p:152000},{n:"Pocari 500ml",u:"pcs",p:6500},{n:"Pop Ice",u:"renteng",p:11000},{n:"Pop Ice Isi 25",u:"dus",p:263000},{n:"Pop Ice Isi 5",u:"pack",p:53000},{n:"Pop Mie Goreng",u:"pcs",p:4500},{n:"Pop Mie Goreng Isi 12",u:"dus",p:54000},{n:"Pop Mie Soto",u:"pcs",p:4500},{n:"Pop Mie Soto Isi 24",u:"dus",p:102000},{n:"Power F",u:"dus",p:20000},{n:"Protek Daun Sirih Bag 10",u:"pack",p:6500},{n:"Protek Daun Sirih Saset",u:"renteng",p:5000},{n:"Protek Maxi Pink Tas",u:"tas",p:19000},{n:"Protek Maxi Ungu Tas",u:"tas",p:35500},{n:"Protek Ping Bag 10",u:"pack",p:5500},{n:"Protek Ungu Besar",u:"pcs",p:12000},{n:"Pulpy Orange",u:"slop",p:56000},{n:"Racik Asem",u:"renteng",p:17000},{n:"Racik Ayam",u:"renteng",p:17000},{n:"Racik Ikan",u:"renteng",p:17000},{n:"Racik Lodeh",u:"renteng",p:17000},{n:"Racik Nasi Goreng",u:"renteng",p:17000},{n:"Racik Sop",u:"renteng",p:17000},{n:"Rapika",u:"pcs",p:3500},{n:"Rapika Isi 3",u:"paket",p:10000},{n:"Rapika Refil Isi 3",u:"paket",p:9000},{n:"Rexona",u:"pcs",p:2500},{n:"Rexona",u:"renteng",p:24000},{n:"Rexona Rol On",u:"pcs",p:13500},{n:"Rinso Bubuk 5000an",u:"pcs",p:4500},{n:"Rinso Cair 3+1",u:"renteng",p:10000},{n:"Rinso Cair 40ml",u:"renteng",p:5000},{n:"Rinso Cair 40ml Isi 16",u:"dus",p:76000},{n:"Rinso Pk 40g",u:"renteng",p:5000},{n:"Rinso Pk 40g Isi 21",u:"dus",p:96000},{n:"Rinso Pr Kemasan Sak",u:"sak",p:56000},{n:"Royko",u:"renteng",p:5000},{n:"Sabun Cuci Piring Ekonomi 650ml",u:"pcs",p:7500},{n:"Sabun Cuci Piring Ekonomi 755ml",u:"pcs",p:9000},{n:"Sabun Detol Isi 3",u:"paket",p:14500},{n:"Sabun Gentle Gen+piring",u:"renteng",p:10000},{n:"Sabun Give (isi 5)",u:"paket",p:14000},{n:"Sabun Give Banded 3",u:"paket",p:9500},{n:"Sabun Give Refil 60ml Isi 5",u:"paket",p:11000},{n:"Sabun Harmony Isi 5",u:"paket",p:12000},{n:"Sabun Lervia Isi 5",u:"paket",p:16000},{n:"Sabun Mandi Lifeboy Isi 5",u:"paket",p:15000},{n:"Sabun Mandi Lux Isi 5",u:"paket",p:19000},{n:"Sabun Medicare Isi 5",u:"paket",p:14000},{n:"Sabun Nuvo Isi 5",u:"paket",p:14000},{n:"Sabun Shinzui",u:"pcs",p:4500},{n:"Sambel Uleg",u:"renteng",p:12000},{n:"Sampo Clear Saset",u:"renteng",p:9500},{n:"Sampo Dove",u:"renteng",p:9000},{n:"Sampo Emeron 170ml Botol",u:"botol",p:17500},{n:"Sampo Emeron 80ml Botol",u:"botol",p:9000},{n:"Sampo Heand & Shoulders",u:"renteng",p:9000},{n:"Sampo Lifeboy",u:"renteng",p:5000},{n:"Sampo Pantine",u:"renteng",p:9000},{n:"Sampo Sunslik Saset",u:"renteng",p:9500},{n:"Sampo Zinc",u:"renteng",p:5000},{n:"Sampo Zinc 170ml Botol",u:"botol",p:20000},{n:"Sampo Zinc Isi 21",u:"dus",p:97000},{n:"Sania 800ml",u:"dus",p:193000},{n:"Sania 800ml",u:"pcs",p:16500},{n:"Santan Bubuk Junior",u:"renteng",p:28000},{n:"Santan Bubuk Sasa",u:"renteng",p:31500},{n:"Santan Kara",u:"pcs",p:5000},{n:"Saori 23ml",u:"renteng",p:25500},{n:"Saos Botol Tomat Indofood",u:"botol",p:5500},{n:"Saos Botol Xtrapedas Indofood",u:"botol",p:6500},{n:"Saos Indofood Renteng",u:"renteng",p:10000},{n:"Saos Indofood Renteng Isi 14",u:"dus",p:134000},{n:"Saos Pedas Botol",u:"botol",p:8000},{n:"Saos Sasa 8g Pedas",u:"pack",p:11000},{n:"Saos Sasa 8g Tomat",u:"pack",p:10000},{n:"Saos Sasa Botol Pedas",u:"botol",p:8000},{n:"Saos Tomat Botol",u:"botol",p:5500},{n:"Sari Kacang Hijau",u:"dus",p:98000},{n:"Sasa 1000",u:"pack",p:18000},{n:"Sasa 2000",u:"pack",p:36500},{n:"Sasa 250g",u:"pcs",p:12500},{n:"Sasa 250g Isi 48",u:"pcs",p:582000},{n:"Sasa 5000",u:"pcs",p:5000},{n:"Sasa 5000 Isi 80",u:"dus",p:357000},{n:"Sasa 5000/2 Pcs",u:"pcs",p:4750},{n:"Sasa Santan Cair",u:"pcs",p:4500},{n:"Sasa Santan Cair Isi 32pcs",u:"dus",p:132000},{n:"Segar Dingin",u:"renteng",p:8500},{n:"Sikat Gigi Ciptadent",u:"pcs",p:3500},{n:"Sikat Gigi Ciptadent Isi 14",u:"pack",p:38500},{n:"Sitrun",u:"pack",p:49500},{n:"Sitrun",u:"renteng",p:9000},{n:"Soda",u:"slop",p:33000},{n:"Soklin 225g/5000an",u:"pcs",p:4500},{n:"Soklin 225g/5000an Isi 24",u:"dus",p:102500},{n:"Soklin 445g /10.000an",u:"pcs",p:9000},{n:"Soklin 445g /10.000an Isi 12",u:"dus",p:100500},{n:"Soklin Lantai 23ml",u:"renteng",p:5000},{n:"Soklin Lantai 310ml",u:"dus",p:53500},{n:"Soklin Lantai 310ml",u:"pcs",p:4500},{n:"Soklin Liquid 22ml 500an",u:"dus",p:48500},{n:"Soklin Liquid 22ml 500an",u:"renteng",p:5000},{n:"Soklin Liquid 40ml 1000an",u:"renteng",p:5000},{n:"Soklin Liquid 40ml 1000an Isi 20",u:"dus",p:95000},{n:"Soklin Liquid 5.000an",u:"pcs",p:4500},{n:"Soklin Liquid 5.000an Isi 18",u:"dus",p:76500},{n:"Soklin Liquid Tepak",u:"pcs",p:10000},{n:"Soklin Pk",u:"renteng",p:5000},{n:"Soklin Pk Isi 21",u:"dus",p:57000},{n:"Soklin Pķ",u:"renteng",p:5000},{n:"Sosoft Free Piring",u:"renteng",p:10000},{n:"Sprite",u:"slop",p:47000},{n:"Sukam",u:"pack",p:47000},{n:"Sunlight 215ml",u:"pcs",p:4500},{n:"Sunlight 215ml Isi 24",u:"dus",p:96000},{n:"Sunlight 635ml",u:"pcs",p:9500},{n:"Sunlight 635ml Isi 2",u:"paket",p:18500},{n:"Sunlight 90ml",u:"pcs",p:1750},{n:"Sunlight 90ml Isi 72",u:"dus",p:108000},{n:"Sunlight Isi 12",u:"dus",p:104500},{n:"Susu Jahe",u:"renteng",p:16000},{n:"Susu Kaleng Tiga Sapi",u:"kaleng",p:12500},{n:"Teajus",u:"renteng",p:3500},{n:"Teajus Isi 3 Renteng",u:"paket",p:10000},{n:"Tebs Botol",u:"dus",p:43000},{n:"Tebs Kaleng",u:"dus",p:81000},{n:"Teh Botol Sosro",u:"dus",p:42500},{n:"Teh Celup Sosro",u:"renteng",p:9500},{n:"Teh Celup Sosro Kotak",u:"dus",p:276000},{n:"Teh Celup Sosro Kotak",u:"pcs",p:3500},{n:"Teh Celup Sosro Kotak",u:"slop",p:29000},{n:"Teh Celup Sosro Rentengan",u:"dus",p:188000},{n:"Teh Gelas",u:"dus",p:19000},{n:"Teh Hijau",u:"dus",p:19500},{n:"Teh Javana",u:"dus",p:26500},{n:"Teh Kotak",u:"dus",p:77500},{n:"Teh Lemon Madu",u:"slop",p:25500},{n:"Teh Pucuk",u:"dus",p:58500},{n:"Teh Rio",u:"dus",p:19500},{n:"Teh Sariwangi Kotak",u:"kotak",p:6000},{n:"Teh Sariwangi Kotak Isi 5",u:"kotak",p:27500},{n:"Teh Tong Tji",u:"renteng",p:19000},{n:"Teh Tong Tji Kotak",u:"pcs",p:10000},{n:"Teh Tong Tji Kotak Isi 5",u:"pack",p:48500},{n:"Teh Tong Tji Renteng Isi 20",u:"dus",p:375000},{n:"Teh Tong Tji Super 40gram",u:"pcs",p:4000},{n:"Teh Tong Tji Super 40gram Isi 10",u:"pack",p:35000},{n:"Telur 1 Kg",u:"kg",p:27000},{n:"Tepung Beras 200gram",u:"pcs",p:3500},{n:"Tepung Beras 500g",u:"pcs",p:8000},{n:"Tepung Bumbu Finna",u:"renteng",p:17500},{n:"Tepung Ketan 500gram",u:"pcs",p:11000},{n:"Tepung Kriuk",u:"pack",p:22500},{n:"Tepung Sasa Bakwan",u:"renteng",p:23000},{n:"Tepung Sasa Kentucky",u:"renteng",p:22500},{n:"Tepung Sasa Pisang Goreng",u:"renteng",p:23000},{n:"Tepung Sasa Serbaguna",u:"renteng",p:20500},{n:"Tepung Segitiga 1/2kg",u:"pcs",p:6000},{n:"Tepung Segitiga 1kg",u:"pcs",p:12000},{n:"Tepung Serbaguna Sajiku 75gr",u:"renteng",p:25000},{n:"Tepung Tapioka 200gram",u:"pcs",p:2500},{n:"Tepung Tapioka 500g",u:"pcs",p:5500},{n:"Terasi Abc",u:"pack",p:7000},{n:"Tisu Jolly 200s (Persegi Panjang)",u:"pack",p:5500},{n:"Tisu Jolly 200s Isi 48",u:"dus",p:246000},{n:"Tisu Jolly 200s Kecil",u:"pck",p:3000},{n:"Tisu Jolly 200s Pop Up Kemasan Tas",u:"dus",p:255000},{n:"Tisu Jolly 200s Pop Up Kemasan Tas",u:"tas",p:25500},{n:"Tisu Jolly 250s",u:"dus",p:332000},{n:"Tisu Jolly 250s Isi 4",u:"tas",p:28500},{n:"Tisu Nice 360",u:"pack",p:6500},{n:"Tisu Nice 360 Isi 5",u:"paket",p:31000},{n:"Top Gula Aren",u:"renteng",p:17500},{n:"Top Kopi Susu",u:"renteng",p:15500},{n:"Top White Coffe",u:"renteng",p:14500},{n:"Tora Bika Capucino",u:"renteng",p:21500},{n:"Tora Bika Moka",u:"renteng",p:16500},{n:"Tora Bika Susu",u:"renteng",p:17500},{n:"Tora Creamy Latte",u:"renteng",p:16500},{n:"Toracafe",u:"dus",p:43000},{n:"Tujuh Kurma",u:"slop",p:108000},{n:"Ultra Milk 125ml",u:"dus",p:117000},{n:"Ultra Milk 200ml",u:"dus",p:112000},{n:"Valensia 250ml",u:"dus",p:235000},{n:"Valensia 250ml",u:"pcs",p:6000},{n:"Valensia 400ml",u:"pcs",p:9500},{n:"Valensia 400ml Isi 24",u:"dus",p:214000},{n:"Valensia 800ml",u:"dus",p:211000},{n:"Valensia 800ml",u:"pcs",p:18500},{n:"Vani",u:"renteng",p:23000},{n:"Vanish",u:"renteng",p:35500},{n:"Vanish Isi 6",u:"dus",p:207000},{n:"Vixal Botol",u:"botol",p:4500},{n:"Wipol 5000an",u:"pcs",p:4500},{n:"Wipol Isi 6 Saset",u:"renteng",p:5000},{n:"Wipol Renteng Isi 24",u:"dus",p:112000},{n:"Wpc 360ml",u:"botol",p:8000},{n:"You C 1000 Kaca",u:"dus",p:160000}
+];
+
+// Assign IDs and emoji categories
+const catMap = {
+  'Minuman': {emoji:'🥤', keys:['aqua','aquviva','cleo','club','coca','fanta','ale ale','es teler','floridina','frestea','fruit tea','fruittea','golda','good day botol','hemaviton','hydro','ichi','isoplus','blue bell','bonteh','collagene','cool time','cincau','ademsari','bearbrand','cimory','frisian','indomilk','dancaw','teh dandang','drink bengbeng','kratindaeng','lentera','larutan','le mineral','kelapa muda','milku','milo','magic lezat','kopi','tea']},
+  'Makanan': {emoji:'🍜', keys:['bihun','ekomie','abc klepon','chocolatos','energen','carnation','fresco','champion','jasjus','mi burung','mi indomie','mi doroku','mi sarimi','mi sedap','mi sukses','mi wow','mamy poko','masako','mama lemon']},
+  'Bumbu': {emoji:'🧂', keys:['desaku','garam','gula','kecap','minyak fitri','ladaku']},
+  'Kebersihan': {emoji:'🧹', keys:['daia','crem','dawny','downy','deterjen','ekonomi cuci','wings']}
+};
+
+products.forEach((p,i) => {
+  p.id = i;
+  p.cat = 'Lainnya';
+  const nl = p.n.toLowerCase();
+  for(const [cat,v] of Object.entries(catMap)){
+    if(v.keys.some(k => nl.includes(k))){p.cat=cat;break;}
+  }
+});
+
+const categories = ['Semua','Minuman','Makanan','Bumbu','Kebersihan','Lainnya'];
+const catEmojis = {'Semua':'🏪','Minuman':'🥤','Makanan':'🍜','Bumbu':'🧂','Kebersihan':'🧹','Lainnya':'📦'};
+let activeCategory = 'Semua';
+let cart = {};
+let cartOpen = false;
+
+function fmt(n){return 'Rp '+n.toLocaleString('id-ID')}
+
+// Date/time
+function updateDateTime(){
+  const now = new Date();
+  const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  document.getElementById('live-date').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  document.getElementById('live-time').textContent = now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+updateDateTime();
+setInterval(updateDateTime,1000);
+
+// Categories
+function renderCategories(){
+  const bar = document.getElementById('category-bar');
+  const links = {
+    'Minuman': 'https://sites.google.com/view/putribarokah/home',
+    'Makanan': null,
+    'Bumbu': 'https://www.tiktok.com/@agenminumputribarokah?_r=1&_t=ZS-95H4tgwutBk',
+    'Kebersihan': 'https://maps.app.goo.gl/XdYwXgJhUxwGnave9?g_st=aw'
+  };
+  
+  bar.innerHTML = categories.map((c) => {
+    const link = links[c];
+    if(link) {
+      return `<a href="${link}" target="_blank" rel="noopener noreferrer" class="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap bg-white/15 text-emerald-100 hover:bg-white/25 hover:scale-105">${catEmojis[c]||'📦'} ${c}</a>`;
+    }
+    return `<button class="category-btn flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap ${activeCategory===c?'bg-amber-400 text-emerald-900':'bg-white/15 text-emerald-100 hover:bg-white/25'}" data-category="${c}">${catEmojis[c]||'📦'} ${c}</button>`;
+  }).join('');
+  
+  bar.querySelectorAll('button.category-btn').forEach((btn) => {
+    btn.addEventListener('click', function(e) {
+      const cat = this.getAttribute('data-category');
+      setCategory(cat);
+    });
+  });
+}
+
+function setCategory(c){
+  activeCategory=c;
+  renderCategories();
+  renderProducts();
+}
+
+// Products
+function getFiltered(){
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const sort = document.getElementById('sort-select').value;
+  let list = products.filter(p => {
+    if(activeCategory!=='Semua' && p.cat!==activeCategory) return false;
+    if(q && !p.n.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if(sort==='price-low') list.sort((a,b)=>a.p-b.p);
+  else if(sort==='price-high') list.sort((a,b)=>b.p-a.p);
+  else list.sort((a,b)=>a.n.localeCompare(b.n));
+  return list;
+}
+
+function renderProducts(){
+  const list = getFiltered();
+  const grid = document.getElementById('product-grid');
+  const noRes = document.getElementById('no-results');
+  document.getElementById('product-count').textContent = list.length;
+  if(!list.length){grid.innerHTML='';noRes.classList.remove('hidden');return;}
+  noRes.classList.add('hidden');
+  grid.innerHTML = list.map(p => {
+    const inCart = cart[p.id];
+    const qty = inCart ? inCart.qty : 0;
+    return `<div class="product-card bg-white rounded-2xl border border-stone-100 p-4 flex flex-col">
+      <div class="flex items-start justify-between mb-2">
+        <div class="flex-1 min-w-0">
+          <h3 class="font-semibold text-stone-800 text-sm leading-tight">${p.n}</h3>
+          <span class="inline-block mt-1 text-xs bg-stone-100 text-stone-500 px-2 py-0.5 rounded-full">per ${p.u}</span>
+        </div>
+        <span class="text-xs font-medium px-2 py-1 rounded-lg ${p.cat==='Minuman'?'bg-sky-50 text-sky-600':p.cat==='Makanan'?'bg-orange-50 text-orange-600':p.cat==='Bumbu'?'bg-yellow-50 text-yellow-700':p.cat==='Kebersihan'?'bg-teal-50 text-teal-600':'bg-stone-50 text-stone-500'}">${catEmojis[p.cat]||'📦'}</span>
+      </div>
+      <p class="text-emerald-700 font-extrabold text-lg mt-auto mb-3">${fmt(p.p)}</p>
+      <div class="mb-2">
+        <input type="text" id="note-${p.id}" placeholder="Keterangan..." value="${inCart?inCart.note.replace(/"/g,'&quot;'):''}" class="w-full text-xs border border-stone-200 rounded-lg px-2.5 py-1.5 text-stone-600 placeholder-stone-300" onchange="updateNote(${p.id},this.value)">
+      </div>
+      ${qty > 0 ? `<div class="flex items-center gap-2">
+        <button onclick="changeQty(${p.id},-1)" class="w-8 h-8 rounded-lg bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 font-bold transition">−</button>
+        <span class="flex-1 text-center font-bold text-emerald-700">${qty}</span>
+        <button onclick="changeQty(${p.id},1)" class="w-8 h-8 rounded-lg bg-emerald-100 hover:bg-emerald-200 flex items-center justify-center text-emerald-700 font-bold transition">+</button>
+      </div>` : `<button onclick="addToCart(${p.id})" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5 transition"><i data-lucide="plus" class="w-4 h-4"></i>Tambah</button>`}
+    </div>`;
+  }).join('');
+  lucide.createIcons();
+}
+
+function addToCart(id){
+  const p = products[id];
+  const noteEl = document.getElementById('note-'+id);
+  cart[id] = {qty:1, note: noteEl ? noteEl.value : ''};
+  showToast(`${p.n} ditambahkan! ✅`);
+  renderProducts();updateCartUI();
+}
+
+function changeQty(id,d){
+  if(!cart[id])return;
+  cart[id].qty += d;
+  if(cart[id].qty <= 0) delete cart[id];
+  renderProducts();updateCartUI();
+}
+
+function updateNote(id,val){
+  if(cart[id]) cart[id].note = val;
+}
+
+function updateCartUI(){
+  const items = Object.entries(cart);
+  const countEl = document.getElementById('cart-count');
+  const total = items.reduce((s,[id,c])=>s+products[id].p*c.qty,0);
+  const count = items.reduce((s,[,c])=>s+c.qty,0);
+  if(count>0){countEl.textContent=count;countEl.classList.remove('hidden');countEl.classList.add('cart-badge');}
+  else{countEl.classList.add('hidden');}
+  const container = document.getElementById('cart-items');
+  const footer = document.getElementById('cart-footer');
+  const empty = document.getElementById('cart-empty');
+  if(!items.length){
+    container.innerHTML='';footer.classList.add('hidden');empty.classList.remove('hidden');return;
+  }
+  empty.classList.add('hidden');footer.classList.remove('hidden');
+  document.getElementById('cart-total').textContent = fmt(total);
+  container.innerHTML = items.map(([id,c])=>{
+    const p = products[id];
+    return `<div class="bg-stone-50 rounded-xl p-3 slide-up">
+      <div class="flex items-start justify-between">
+        <div class="flex-1 min-w-0">
+          <p class="font-semibold text-stone-800 text-sm">${p.n}</p>
+          <p class="text-xs text-stone-400 mt-0.5">${fmt(p.p)} / ${p.u}</p>
+          ${c.note?`<p class="text-xs text-amber-600 mt-1 italic">📝 ${c.note}</p>`:''}
+        </div>
+        <button onclick="delete cart[${id}];renderProducts();updateCartUI();" class="text-stone-300 hover:text-red-400 p-1 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+      </div>
+      <div class="flex items-center justify-between mt-2">
+        <div class="flex items-center gap-2">
+          <button onclick="changeQty(${id},-1)" class="w-7 h-7 rounded-lg bg-white border border-stone-200 flex items-center justify-center text-stone-500 text-sm font-bold">−</button>
+          <span class="font-bold text-sm w-6 text-center">${c.qty}</span>
+          <button onclick="changeQty(${id},1)" class="w-7 h-7 rounded-lg bg-white border border-stone-200 flex items-center justify-center text-stone-500 text-sm font-bold">+</button>
+        </div>
+        <span class="font-bold text-emerald-700 text-sm">${fmt(p.p*c.qty)}</span>
+      </div>
+    </div>`;
+  }).join('');
+  lucide.createIcons();
+}
+
+function toggleCart(){
+  cartOpen=!cartOpen;
+  const panel=document.getElementById('cart-panel');
+  const overlay=document.getElementById('cart-overlay');
+  if(cartOpen){overlay.classList.remove('hidden');panel.style.transform='translateX(0)';}
+  else{overlay.classList.add('hidden');panel.style.transform='translateX(100%)';}
+}
+
+function sendWhatsApp(){
+  const items = Object.entries(cart);
+  if(!items.length)return;
+  const cfg = window.elementSdk ? window.elementSdk.config : defaultConfig;
+  const phone = cfg.whatsapp_number || defaultConfig.whatsapp_number;
+  const orderNote = document.getElementById('order-note').value;
+  let msg = `🛒 *Pesanan dari ${cfg.store_name || defaultConfig.store_name}*\n`;
+  msg += `📅 ${document.getElementById('live-date').textContent}\n\n`;
+  let total = 0;
+  items.forEach(([id,c])=>{
+    const p = products[id];
+    const sub = p.p*c.qty;
+    total+=sub;
+    msg += `• ${p.n} (${p.u})\n  ${c.qty} x ${fmt(p.p)} = ${fmt(sub)}\n`;
+    if(c.note) msg += `  📝 ${c.note}\n`;
+  });
+  msg += `\n*Total: ${fmt(total)}*`;
+  if(orderNote) msg += `\n\n📋 Catatan: ${orderNote}`;
+  const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+  window.open(url,'_blank');
+}
+
+function showToast(text){
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast-msg bg-emerald-800 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-lg';
+  t.textContent = text;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+document.getElementById('search-input').addEventListener('input', renderProducts);
+
+// Element SDK
+function applyConfig(config) {
+  const c = {...defaultConfig, ...config};
+  document.getElementById('el-store-name').textContent = '🕌 ' + (c.store_name || defaultConfig.store_name);
+  document.getElementById('el-tagline').textContent = (c.tagline || defaultConfig.tagline) + ' ✨';
+  // Colors
+  document.querySelector('.hero-pattern').style.background = `linear-gradient(135deg,${c.background_color},${c.primary_action})`;
+  document.querySelectorAll('.product-card').forEach(el => el.style.backgroundColor = c.surface_color);
+  // Font
+  const ff = c.font_family || defaultConfig.font_family;
+  document.body.style.fontFamily = `${ff}, Plus Jakarta Sans, sans-serif`;
+  // Font size
+  const bs = c.font_size || defaultConfig.font_size;
+  document.body.style.fontSize = bs + 'px';
+}
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => applyConfig(config),
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      {get:()=>config.background_color||defaultConfig.background_color, set:v=>{config.background_color=v;window.elementSdk.setConfig({background_color:v})}},
+      {get:()=>config.surface_color||defaultConfig.surface_color, set:v=>{config.surface_color=v;window.elementSdk.setConfig({surface_color:v})}},
+      {get:()=>config.text_color||defaultConfig.text_color, set:v=>{config.text_color=v;window.elementSdk.setConfig({text_color:v})}},
+      {get:()=>config.primary_action||defaultConfig.primary_action, set:v=>{config.primary_action=v;window.elementSdk.setConfig({primary_action:v})}},
+      {get:()=>config.secondary_action||defaultConfig.secondary_action, set:v=>{config.secondary_action=v;window.elementSdk.setConfig({secondary_action:v})}}
+    ],
+    borderables: [],
+    fontEditable: {get:()=>config.font_family||defaultConfig.font_family, set:v=>{config.font_family=v;window.elementSdk.setConfig({font_family:v})}},
+    fontSizeable: {get:()=>config.font_size||defaultConfig.font_size, set:v=>{config.font_size=v;window.elementSdk.setConfig({font_size:v})}}
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ['store_name', config.store_name || defaultConfig.store_name],
+    ['tagline', config.tagline || defaultConfig.tagline],
+    ['whatsapp_number', config.whatsapp_number || defaultConfig.whatsapp_number]
+  ])
+});
+
+renderCategories();
+renderProducts();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e75689b235dd210',t:'MTc3NTM1OTEzOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
